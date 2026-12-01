@@ -107,7 +107,7 @@ class PageMetadataExtensionTest extends TestCase
         $html = $this->createExtension($page)->renderMeta();
 
         self::assertStringContainsString(
-            '<link rel="canonical" hreflang="ru" href="https://example.com/ru/blog?page=2" />',
+            '<link rel="canonical" href="https://example.com/ru/blog?page=2" />',
             $html
         );
         self::assertStringContainsString(

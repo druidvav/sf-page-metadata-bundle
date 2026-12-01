@@ -7,7 +7,7 @@
 {% endif %}
 {% set canonical = page_link_canonical() %}
 {% if canonical %}
-    <link rel="canonical"{% if page_link_canonical_lang() %} hreflang="{{ page_link_canonical_lang() }}"{% endif%} href="{{ canonical }}" />
+    <link rel="canonical" href="{{ canonical }}" />
 {% endif %}
 {% for locale, url in page_link_canonical_alternates() %}
     <link rel="alternate" hreflang="{{ locale }}" href="{{ url }}" />
