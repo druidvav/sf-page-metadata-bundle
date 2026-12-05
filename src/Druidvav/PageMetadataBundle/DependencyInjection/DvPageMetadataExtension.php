@@ -1,9 +1,13 @@
 <?php
 namespace Druidvav\PageMetadataBundle\DependencyInjection;
 
+use Druidvav\PageMetadataBundle\GeneratedImage\CacheGeneratedImageStore;
+use Druidvav\PageMetadataBundle\GeneratedImage\GeneratedImageService;
 use Druidvav\PageMetadataBundle\PageMetadata;
 use Druidvav\PageMetadataBundle\Twig\Extension\PageMetadataExtension;
 use InvalidArgumentException;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -24,6 +28,33 @@ class DvPageMetadataExtension extends Extension
         $optionDef = new Definition(PageMetadata::class);
         $optionDef->addArgument(new Reference('router'));
         $optionDef->addArgument(new Reference('translator'));
+        if (isset($config['generated_image'])) {
+            $generatedImage = $config['generated_image'];
+            $directory = $generatedImage['storage_directory'] ?? ($container->hasParameter('kernel.share_dir')
+                ? '%kernel.share_dir%/page-metadata/generated-image'
+                : '%kernel.project_dir%/var/share/%kernel.environment%/page-metadata/generated-image');
+            if ($generatedImage['store'] === null) {
+                $container->setDefinition('page_metadata.generated_image.recipes', new Definition(FilesystemAdapter::class, [
+                    'page_metadata_generated_image_recipes', 0, $directory,
+                ]));
+                $container->setDefinition('page_metadata.generated_image.store', new Definition(CacheGeneratedImageStore::class, [
+                    new Reference('page_metadata.generated_image.recipes'),
+                ]));
+            }
+            if ($generatedImage['cache'] === null) {
+                $container->setDefinition('page_metadata.generated_image.cache', new Definition(FilesystemAdapter::class, [
+                    'page_metadata_generated_image_jpeg', 0, $directory,
+                ]));
+            }
+            $container->setDefinition(GeneratedImageService::class, new Definition(GeneratedImageService::class, [
+                new Reference($generatedImage['store'] ?? 'page_metadata.generated_image.store'),
+                new Reference($generatedImage['renderer']),
+                new Reference($generatedImage['cache'] ?? 'page_metadata.generated_image.cache'),
+            ]));
+            $optionDef->addArgument(new Reference(GeneratedImageService::class));
+            $optionDef->addArgument($generatedImage['route']);
+            $optionDef->addArgument(new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE));
+        }
         $optionDef->addMethodCall('setBaseUrl', [ $config['base_url'] ]);
         $optionDef->addMethodCall('setCanonicalAlternateLocales', [ $config['canonical']['alternate_locales'] ]);
         if (!empty($config['title']['default'])) {

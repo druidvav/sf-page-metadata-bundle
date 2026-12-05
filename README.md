@@ -434,6 +434,92 @@ Do not call both `page_meta()` and `page_structured_data()` in the same document
 
 JSON is encoded with Unicode and URLs left readable, while HTML-sensitive characters are escaped to prevent values such as `</script>` from leaving the JSON-LD script element.
 
+## Generated social images
+
+Generated images are opt-in. Supply an application renderer and an existing route
+with a `hash` parameter; the bundle does not choose a card design or add routes.
+
+```yaml
+dv_page_metadata:
+    base_url: 'https://example.com'
+    generated_image:
+        renderer: App\Service\SocialImageRenderer
+        route: social-image-generated
+        # Optional service overrides:
+        # store: App\Repository\SocialImageRepository
+        # cache: social_image.cache
+        # Optional persistent directory shared by all application releases:
+        # storage_directory: '/srv/app/shared/page-metadata/generated-image'
+```
+
+The renderer implements
+`Druidvav\PageMetadataBundle\GeneratedImage\GeneratedImageRendererInterface`:
+
+```php
+public function prepareRecipe(string $title, ?string $background): array;
+public function getHash(array $recipe): string;
+public function render(array $recipe): string;
+```
+
+`prepareRecipe()` captures all inputs needed to reproduce the image, including any
+versioned assets. `getHash()` returns a deterministic, cache-key-safe hash covering
+those inputs. `render()` returns JPEG bytes. The renderer owns asset persistence,
+validation, supported recipe versions, and the visual design.
+
+```php
+$pageMetadata->setGeneratedImage();
+$pageMetadata->setGeneratedImage('/img/cover.jpg', 'Explicit image title');
+```
+
+When text is omitted, the Open Graph title is used, with a trailing
+` | <site name>` removed. Explicit text is kept, and blank text leaves existing
+image tags unchanged. Successful registration sets both Open Graph and Twitter
+images to the absolute generated-image route URL. Registration exceptions leave
+fallback images unchanged and are logged when a logger is available. Calling the
+method with nonblank text before configuring generated images throws a
+`LogicException`.
+
+Inject `Druidvav\PageMetadataBundle\GeneratedImage\GeneratedImageService` into
+the application's existing controller and return its response:
+
+```php
+$response = $generatedImages->getResponse($request, $hash);
+if ($response === null) {
+    throw $this->createNotFoundException();
+}
+return $response;
+```
+
+Restrict that route to GET and HEAD. Responses support HEAD, ETag/304, and public
+browser/shared caching for 86400 seconds. Missing recipes return `null` without
+caching the miss. The service verifies each stored recipe against its requested
+hash before rendering, and caches ready JPEGs under `image.<hash>`.
+
+The default recipe store uses a PSR-6 `FilesystemAdapter`, with a fixed
+`page_metadata_generated_image_recipes` namespace and no expiration. An identical
+existing recipe is not rewritten. Ready JPEGs use a separate
+`page_metadata_generated_image_jpeg` namespace. Both default to
+`%kernel.share_dir%/page-metadata/generated-image` when the kernel provides that
+parameter, otherwise to
+`%kernel.project_dir%/var/share/%kernel.environment%/page-metadata/generated-image`.
+For deployments with release directories, mount/share this location across
+releases or set `storage_directory` to a stable shared path. Preserve recipe and
+renderer asset storage for as long as old image URLs must work; the JPEG cache can
+be cleared independently.
+
+An optional custom store implements
+`Druidvav\PageMetadataBundle\GeneratedImage\GeneratedImageStoreInterface`:
+
+```php
+public function save(string $hash, array $recipe): void;
+public function find(string $hash): ?array;
+```
+
+Use this to retain recipes in application storage such as PostgreSQL. Custom
+stores own their persistence and any duplicate-registration shortcut. A custom
+`cache` service implements `Symfony\Contracts\Cache\CacheInterface` and stores
+only ready JPEGs; its lifetime policy is independent of recipe retention.
+
 ## Autotext integration
 
 The optional `meniam/autotext` package can generate title, description, and keyword variants:

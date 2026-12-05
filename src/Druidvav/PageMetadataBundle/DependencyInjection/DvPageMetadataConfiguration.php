@@ -13,6 +13,15 @@ class DvPageMetadataConfiguration implements ConfigurationInterface
         $treeBuilder->getRootNode()->
             children()->
                 scalarNode('base_url')->isRequired()->cannotBeEmpty()->end()->
+                arrayNode('generated_image')->
+                    children()->
+                        scalarNode('renderer')->isRequired()->cannotBeEmpty()->end()->
+                        scalarNode('route')->isRequired()->cannotBeEmpty()->end()->
+                        scalarNode('store')->defaultNull()->end()->
+                        scalarNode('cache')->defaultNull()->end()->
+                        scalarNode('storage_directory')->defaultNull()->end()->
+                    end()->
+                end()->
                 arrayNode('canonical')->
                     addDefaultsIfNotSet()->
                     children()->

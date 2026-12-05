@@ -3,8 +3,10 @@
 namespace Druidvav\PageMetadataBundle;
 
 use DateTimeInterface;
+use Druidvav\PageMetadataBundle\GeneratedImage\GeneratedImageService;
 use InvalidArgumentException;
 use LogicException;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -55,10 +57,17 @@ class PageMetadata
     private array $structuredData = [ ];
     private ?string $baseUrl = null;
 
-    public function __construct(RouterInterface $router, TranslatorInterface $translator)
+    private ?GeneratedImageService $generatedImageService;
+    private ?string $generatedImageRoute;
+    private ?LoggerInterface $logger;
+
+    public function __construct(RouterInterface $router, TranslatorInterface $translator, ?GeneratedImageService $generatedImageService = null, ?string $generatedImageRoute = null, ?LoggerInterface $logger = null)
     {
         $this->router = $router;
         $this->translator = $translator;
+        $this->generatedImageService = $generatedImageService;
+        $this->generatedImageRoute = $generatedImageRoute;
+        $this->logger = $logger;
     }
 
     public function setTransDomain(?string $domain): void
@@ -133,6 +142,33 @@ class PageMetadata
     public function setImage(?string $ogImage): self
     {
         return $this->setOgImage($ogImage)->setOgTwitterImage($ogImage);
+    }
+
+    public function setGeneratedImage(?string $background = null, ?string $text = null): self
+    {
+        $title = trim($text ?? $this->getOgTitleAsString());
+        $siteName = $this->getOgSiteName();
+        $suffix = ' | ' . $siteName;
+        if ($text === null && $siteName && substr($title, -strlen($suffix)) === $suffix) {
+            $title = substr($title, 0, -strlen($suffix));
+        }
+        if ($title === '') {
+            return $this;
+        }
+        if ($this->generatedImageService === null || $this->generatedImageRoute === null) {
+            throw new LogicException('Configure dv_page_metadata.generated_image before generating images.');
+        }
+
+        try {
+            $hash = $this->generatedImageService->register($title, $background);
+        } catch (\Exception $exception) {
+            if ($this->logger !== null) {
+                $this->logger->warning('Unable to register a generated social image.', [ 'exception' => $exception ]);
+            }
+            return $this;
+        }
+
+        return $this->setImage($this->router->generate($this->generatedImageRoute, [ 'hash' => $hash ]));
     }
 
     public function setDescription(?string $description, array $parameters = [ ], ?string $transDomain = null): self
