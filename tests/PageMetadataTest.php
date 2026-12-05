@@ -16,6 +16,28 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class PageMetadataTest extends TestCase
 {
+    public function testMaxImagePreviewIsOptionalAndFluent(): void
+    {
+        $page = $this->createPageMetadata();
+        self::assertNull($page->getMaxImagePreview());
+
+        foreach ([
+            PageMetadata::MAX_IMAGE_PREVIEW_NONE,
+            PageMetadata::MAX_IMAGE_PREVIEW_STANDARD,
+            PageMetadata::MAX_IMAGE_PREVIEW_LARGE,
+            null,
+        ] as $value) {
+            self::assertSame($page, $page->setMaxImagePreview($value));
+            self::assertSame($value, $page->getMaxImagePreview());
+        }
+    }
+
+    public function testItRejectsInvalidMaxImagePreview(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->createPageMetadata()->setMaxImagePreview('invalid');
+    }
+
     public function testItNormalizesDateTimesRecursively(): void
     {
         $page = $this->createPageMetadata();

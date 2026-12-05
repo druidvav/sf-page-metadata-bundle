@@ -14,6 +14,24 @@ use Twig\Loader\FilesystemLoader;
 
 class PageMetadataExtensionTest extends TestCase
 {
+    public function testItRendersOneMaxImagePreviewRobotsTag(): void
+    {
+        $page = $this->createPageMetadata();
+        $extension = $this->createExtension($page);
+        self::assertStringNotContainsString('name="robots"', $extension->renderMeta());
+
+        foreach ([ 'none', 'standard', 'large' ] as $value) {
+            $page->setMaxImagePreview($value);
+            $html = $extension->renderMeta();
+
+            self::assertSame(1, substr_count($html, 'name="robots"'));
+            self::assertStringContainsString('<meta name="robots" content="max-image-preview:' . $value . '" />', $html);
+        }
+
+        $page->setMaxImagePreview(null);
+        self::assertStringNotContainsString('name="robots"', $extension->renderMeta());
+    }
+
     public function testItRendersOneSafeJsonLdGraph(): void
     {
         $page = $this->createPageMetadata();

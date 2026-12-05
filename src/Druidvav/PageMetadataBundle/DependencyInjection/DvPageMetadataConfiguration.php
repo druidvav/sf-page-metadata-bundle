@@ -45,6 +45,12 @@ class DvPageMetadataConfiguration implements ConfigurationInterface
                     children()->
                         scalarNode("description")->defaultNull()->end()->
                         scalarNode("keywords")->defaultNull()->end()->
+                        enumNode("max_image_preview")->values([
+                            null,
+                            PageMetadata::MAX_IMAGE_PREVIEW_NONE,
+                            PageMetadata::MAX_IMAGE_PREVIEW_STANDARD,
+                            PageMetadata::MAX_IMAGE_PREVIEW_LARGE,
+                        ])->defaultNull()->end()->
                     end()->
                 end()->
                 arrayNode('opengraph')->

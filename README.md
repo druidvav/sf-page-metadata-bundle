@@ -59,6 +59,7 @@ dv_page_metadata:
     meta:
         description: null
         keywords: null
+        max_image_preview: null
 
     opengraph:
         site_name: 'Example'
@@ -186,6 +187,18 @@ $pageMetadata->setOgDescription('Social sharing description.');
 $pageMetadata->setMetaKeywords('air quality, Armenia, air quality');
 // air quality, Armenia
 ```
+
+## Image previews in search results
+
+Set the robots `max-image-preview` directive per page:
+
+```php
+$pageMetadata->setMaxImagePreview(PageMetadata::MAX_IMAGE_PREVIEW_LARGE);
+```
+
+Supported values are `none`, `standard`, and `large`, available as `MAX_IMAGE_PREVIEW_NONE`, `MAX_IMAGE_PREVIEW_STANDARD`, and `MAX_IMAGE_PREVIEW_LARGE` constants. Other values are rejected. `page_meta()` renders one `<meta name="robots" content="max-image-preview:large" />` tag when set. The default is `null`, which omits the tag.
+
+Use `dv_page_metadata.meta.max_image_preview` to configure a site-wide default. A per-page setter overrides that default; `setMaxImagePreview(null)` removes the directive for the page. Custom templates can read the value with `page_max_image_preview()`.
 
 ## Translation
 
@@ -451,6 +464,7 @@ When the optional package is not installed, calling any Autotext method throws a
 | `page_title()` | Composed HTML page title |
 | `page_description(default = null)` | Meta description or supplied default |
 | `page_keywords(default = null)` | Meta keywords or supplied default |
+| `page_max_image_preview()` | Robots max-image-preview directive value |
 | `page_link_canonical()` | Canonical URL |
 | `page_link_canonical_lang()` | Canonical language value |
 | `page_link_canonical_alternates()` | Locale-to-URL map generated from canonical request metadata |

@@ -5,6 +5,9 @@
 {% if page_keywords() %}
     <meta name="keywords" content="{{ page_keywords() }}" />
 {% endif %}
+{% if page_max_image_preview() %}
+    <meta name="robots" content="max-image-preview:{{ page_max_image_preview() }}" />
+{% endif %}
 {% set canonical = page_link_canonical() %}
 {% if canonical %}
     <link rel="canonical" href="{{ canonical }}" />

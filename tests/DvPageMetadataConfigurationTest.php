@@ -49,6 +49,37 @@ class DvPageMetadataConfigurationTest extends TestCase
         self::assertSame('summary', $config['opengraph']['twitter_card']);
     }
 
+    public function testMaxImagePreviewIsOptional(): void
+    {
+        foreach ([ [ ], [ 'max_image_preview' => null ] ] as $meta) {
+            $config = (new Processor())->processConfiguration(new DvPageMetadataConfiguration(), [
+                [ 'base_url' => 'https://example.com', 'meta' => $meta ],
+            ]);
+
+            self::assertNull($config['meta']['max_image_preview']);
+        }
+    }
+
+    public function testItPreservesMaxImagePreview(): void
+    {
+        foreach ([ 'none', 'standard', 'large' ] as $value) {
+            $config = (new Processor())->processConfiguration(new DvPageMetadataConfiguration(), [
+                [ 'base_url' => 'https://example.com', 'meta' => [ 'max_image_preview' => $value ] ],
+            ]);
+
+            self::assertSame($value, $config['meta']['max_image_preview']);
+        }
+    }
+
+    public function testItRejectsInvalidMaxImagePreview(): void
+    {
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+
+        (new Processor())->processConfiguration(new DvPageMetadataConfiguration(), [
+            [ 'base_url' => 'https://example.com', 'meta' => [ 'max_image_preview' => 'invalid' ] ],
+        ]);
+    }
+
     public function testItPreservesConfiguredNodes(): void
     {
         $nodes = [

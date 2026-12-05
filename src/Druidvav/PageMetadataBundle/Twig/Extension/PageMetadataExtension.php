@@ -45,6 +45,7 @@ class PageMetadataExtension extends AbstractExtension
             new TwigFunction("page_title", [ $this->page, "getPageTitleAsString" ]),
             new TwigFunction("page_description", [ $this, "metaDescription" ]),
             new TwigFunction("page_keywords", [ $this, "metaKeywords" ]),
+            new TwigFunction("page_max_image_preview", [ $this->page, "getMaxImagePreview" ]),
             new TwigFunction("page_link_canonical", [ $this->page, "getLinkCanonical" ]),
             new TwigFunction("page_link_canonical_lang", [ $this->page, "getLinkCanonicalLang" ]),
             new TwigFunction("page_link_canonical_alternates", [ $this->page, "getCanonicalAlternates" ]),

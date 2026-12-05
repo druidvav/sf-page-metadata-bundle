@@ -31,6 +31,7 @@ class PageMetadata
     private array $pageTitle = [ ];
     private ?string $metaDescription = null;
     private ?string $metaKeywords = null;
+    private ?string $maxImagePreview = null;
 
     private ?string $linkCanonical = null;
     private ?string $linkCanonicalLang = null;
@@ -195,6 +196,29 @@ class PageMetadata
         $metaKeywordsArray = array_map('trim', explode(',', $metaKeywords));
         $metaKeywordsArray = array_unique($metaKeywordsArray);
         $this->metaKeywords = implode(', ', $metaKeywordsArray);
+        return $this;
+    }
+
+    public const MAX_IMAGE_PREVIEW_NONE = 'none';
+    public const MAX_IMAGE_PREVIEW_STANDARD = 'standard';
+    public const MAX_IMAGE_PREVIEW_LARGE = 'large';
+
+    public function getMaxImagePreview(): ?string
+    {
+        return $this->maxImagePreview;
+    }
+
+    public function setMaxImagePreview(?string $maxImagePreview): self
+    {
+        if ($maxImagePreview !== null && !in_array($maxImagePreview, [
+            self::MAX_IMAGE_PREVIEW_NONE,
+            self::MAX_IMAGE_PREVIEW_STANDARD,
+            self::MAX_IMAGE_PREVIEW_LARGE,
+        ], true)) {
+            throw new InvalidArgumentException('Max image preview must be none, standard, large, or null.');
+        }
+
+        $this->maxImagePreview = $maxImagePreview;
         return $this;
     }
 

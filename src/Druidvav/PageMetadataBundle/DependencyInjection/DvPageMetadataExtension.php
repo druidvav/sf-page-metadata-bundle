@@ -36,6 +36,9 @@ class DvPageMetadataExtension extends Extension
         if (!empty($config['meta']['keywords'])) {
             $optionDef->addMethodCall('setMetaKeywords', [ $config['meta']['keywords'] ]);
         }
+        if (!empty($config['meta']['max_image_preview'])) {
+            $optionDef->addMethodCall('setMaxImagePreview', [ $config['meta']['max_image_preview'] ]);
+        }
         if (!empty($config['opengraph']['type'])) {
             $optionDef->addMethodCall('setOgType', [ $config['opengraph']['type'] ]);
         }
