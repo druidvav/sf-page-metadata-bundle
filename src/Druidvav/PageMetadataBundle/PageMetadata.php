@@ -43,6 +43,7 @@ class PageMetadata
     private array $canonicalParameters = [ ];
     /** @var string[] */
     private array $canonicalAlternateLocales = [ ];
+    private ?string $canonicalXDefaultLocale = null;
 
     private ?string $ogType = null;
     private ?string $ogSiteName = null;
@@ -475,6 +476,12 @@ class PageMetadata
         return $this;
     }
 
+    public function setCanonicalXDefaultLocale(?string $locale): self
+    {
+        $this->canonicalXDefaultLocale = $locale;
+        return $this;
+    }
+
     /** @return array<string, string> */
     public function getCanonicalAlternates(): array
     {
@@ -490,6 +497,10 @@ class PageMetadata
         $alternates = [ ];
         foreach ($this->canonicalAlternateLocales as $locale) {
             $alternates[$locale] = $this->generateCanonicalUrl($locale);
+        }
+
+        if ($this->canonicalXDefaultLocale !== null && isset($alternates[$this->canonicalXDefaultLocale])) {
+            $alternates['x-default'] = $alternates[$this->canonicalXDefaultLocale];
         }
 
         return $alternates;

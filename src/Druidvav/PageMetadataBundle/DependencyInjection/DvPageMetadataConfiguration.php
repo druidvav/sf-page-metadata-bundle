@@ -29,6 +29,7 @@ class DvPageMetadataConfiguration implements ConfigurationInterface
                             scalarPrototype()->cannotBeEmpty()->end()->
                             defaultValue([ ])->
                         end()->
+                        scalarNode('x_default_locale')->defaultNull()->end()->
                     end()->
                 end()->
                 arrayNode('breadcrumbs')->

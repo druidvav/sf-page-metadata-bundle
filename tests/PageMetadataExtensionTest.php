@@ -47,7 +47,8 @@ class PageMetadataExtensionTest extends TestCase
         $page = new PageMetadata($router, $this->createMock(TranslatorInterface::class));
         $page
             ->setCanonicalFromRequest($request)
-            ->setCanonicalAlternateLocales([ 'en', 'ru', 'hy' ]);
+            ->setCanonicalAlternateLocales([ 'en', 'ru', 'hy' ])
+            ->setCanonicalXDefaultLocale('ru');
         self::assertSame($page, $page->setNoIndex());
 
         $extension = $this->createExtension($page);
@@ -66,8 +67,12 @@ class PageMetadataExtensionTest extends TestCase
         $page->setNoIndex(false);
         $html = $extension->renderMeta();
 
-        self::assertSame(3, substr_count($html, 'hreflang='));
+        self::assertSame(4, substr_count($html, 'hreflang='));
+        self::assertStringContainsString('<link rel="alternate" hreflang="x-default" href="https://example.com/ru/blog" />', $html);
         self::assertStringContainsString('<meta name="robots" content="max-image-preview:large" />', $html);
+
+        $page->setCanonicalAlternateLocales([ 'en', 'hy' ]);
+        self::assertStringNotContainsString('hreflang="x-default"', $extension->renderMeta());
     }
 
     public function testItRendersOneSafeJsonLdGraph(): void
@@ -158,7 +163,8 @@ class PageMetadataExtensionTest extends TestCase
         $page
             ->setCanonicalFromRequest($request)
             ->addCanonicalParameter('page')
-            ->setCanonicalAlternateLocales([ 'hy', 'en' ]);
+            ->setCanonicalAlternateLocales([ 'hy', 'en' ])
+            ->setCanonicalXDefaultLocale('en');
 
         $html = $this->createExtension($page)->renderMeta();
 
@@ -172,6 +178,10 @@ class PageMetadataExtensionTest extends TestCase
         );
         self::assertStringContainsString(
             '<link rel="alternate" hreflang="en" href="https://example.com/en/blog?page=2" />',
+            $html
+        );
+        self::assertStringContainsString(
+            '<link rel="alternate" hreflang="x-default" href="https://example.com/en/blog?page=2" />',
             $html
         );
         self::assertStringNotContainsString('utm_source', $html);

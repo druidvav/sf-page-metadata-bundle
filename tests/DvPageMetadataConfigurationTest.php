@@ -16,6 +16,7 @@ class DvPageMetadataConfigurationTest extends TestCase
 
         self::assertSame('https://example.com', $config['base_url']);
         self::assertSame([ ], $config['canonical']['alternate_locales']);
+        self::assertNull($config['canonical']['x_default_locale']);
         self::assertSame([
             'enabled' => true,
             'breadcrumbs' => true,
@@ -23,18 +24,20 @@ class DvPageMetadataConfigurationTest extends TestCase
         ], $config['structured_data']);
     }
 
-    public function testItPreservesCanonicalAlternateLocales(): void
+    public function testItPreservesCanonicalAlternateLocalesAndXDefault(): void
     {
         $config = (new Processor())->processConfiguration(new DvPageMetadataConfiguration(), [
             [
                 'base_url' => 'https://example.com',
                 'canonical' => [
                     'alternate_locales' => [ 'hy', 'ru', 'en' ],
+                    'x_default_locale' => 'ru',
                 ],
             ],
         ]);
 
         self::assertSame([ 'hy', 'ru', 'en' ], $config['canonical']['alternate_locales']);
+        self::assertSame('ru', $config['canonical']['x_default_locale']);
     }
 
     public function testItPreservesTwitterCard(): void

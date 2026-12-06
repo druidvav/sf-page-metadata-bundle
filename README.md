@@ -49,6 +49,7 @@ dv_page_metadata:
 
     canonical:
         alternate_locales: [hy, ru, en]
+        x_default_locale: ru
 
     title:
         default: 'Example'
@@ -247,7 +248,7 @@ $pageMetadata
     ->addCanonicalParameter('page');
 ```
 
-The request locale is used for the canonical link. Locales configured under `canonical.alternate_locales` are generated from the same route and canonical parameters.
+The request locale is used for the canonical link. Locales configured under `canonical.alternate_locales` are generated from the same route and canonical parameters. Set `canonical.x_default_locale` to reuse one of those URLs as `hreflang="x-default"`. The default is `null`. The tag is emitted only when that locale is among the page’s alternate links.
 
 When no explicit Open Graph URL is set, `og:url` uses the canonical URL. `setOgUrl()` remains available for pages whose Open Graph object intentionally has a different permanent URL.
 

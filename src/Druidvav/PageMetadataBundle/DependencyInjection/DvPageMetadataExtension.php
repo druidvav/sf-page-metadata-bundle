@@ -57,6 +57,7 @@ class DvPageMetadataExtension extends Extension
         }
         $optionDef->addMethodCall('setBaseUrl', [ $config['base_url'] ]);
         $optionDef->addMethodCall('setCanonicalAlternateLocales', [ $config['canonical']['alternate_locales'] ]);
+        $optionDef->addMethodCall('setCanonicalXDefaultLocale', [ $config['canonical']['x_default_locale'] ]);
         if (!empty($config['title']['default'])) {
             $optionDef->addMethodCall('setPageTitle', [ $config['title']['default'] ]);
         }
