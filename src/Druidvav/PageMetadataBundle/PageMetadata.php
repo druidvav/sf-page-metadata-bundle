@@ -34,6 +34,7 @@ class PageMetadata
     private ?string $metaDescription = null;
     private ?string $metaKeywords = null;
     private ?string $maxImagePreview = null;
+    private bool $noIndex = false;
 
     private ?string $linkCanonical = null;
     private ?string $linkCanonicalLang = null;
@@ -233,6 +234,24 @@ class PageMetadata
         $metaKeywordsArray = array_unique($metaKeywordsArray);
         $this->metaKeywords = implode(', ', $metaKeywordsArray);
         return $this;
+    }
+
+    public function setNoIndex(bool $noIndex = true): self
+    {
+        $this->noIndex = $noIndex;
+        return $this;
+    }
+
+    /** @return string[] */
+    public function getRobotsDirectives(): array
+    {
+        $directives = $this->noIndex ? [ 'noindex', 'follow' ] : [ ];
+        $maxImagePreview = $this->getMaxImagePreview();
+        if ($maxImagePreview !== null) {
+            $directives[] = 'max-image-preview:' . $maxImagePreview;
+        }
+
+        return $directives;
     }
 
     public const MAX_IMAGE_PREVIEW_NONE = 'none';
@@ -459,7 +478,7 @@ class PageMetadata
     /** @return array<string, string> */
     public function getCanonicalAlternates(): array
     {
-        if ($this->canonicalRequest === null) {
+        if ($this->noIndex || $this->canonicalRequest === null) {
             return [ ];
         }
 

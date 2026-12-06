@@ -32,6 +32,44 @@ class PageMetadataExtensionTest extends TestCase
         self::assertStringNotContainsString('name="robots"', $extension->renderMeta());
     }
 
+    public function testNoIndexHidesLanguageAlternatesAndCombinesRobotsDirectives(): void
+    {
+        $request = Request::create('/en/blog');
+        $request->setLocale('en');
+        $request->attributes->set('_route', 'blog-index');
+        $request->attributes->set('_route_params', [ '_locale' => 'en' ]);
+
+        $router = $this->createMock(RouterInterface::class);
+        $router->method('generate')->willReturnCallback(
+            static fn (string $route, array $parameters): string => 'https://example.com/' . $parameters['_locale'] . '/blog'
+        );
+
+        $page = new PageMetadata($router, $this->createMock(TranslatorInterface::class));
+        $page
+            ->setCanonicalFromRequest($request)
+            ->setCanonicalAlternateLocales([ 'en', 'ru', 'hy' ]);
+        self::assertSame($page, $page->setNoIndex());
+
+        $extension = $this->createExtension($page);
+        $html = $extension->renderMeta();
+
+        self::assertStringContainsString('<meta name="robots" content="noindex, follow" />', $html);
+        self::assertStringContainsString('<link rel="canonical" href="https://example.com/en/blog" />', $html);
+        self::assertStringNotContainsString('hreflang=', $html);
+
+        $page->setMaxImagePreview(PageMetadata::MAX_IMAGE_PREVIEW_LARGE);
+        $html = $extension->renderMeta();
+
+        self::assertSame(1, substr_count($html, 'name="robots"'));
+        self::assertStringContainsString('<meta name="robots" content="noindex, follow, max-image-preview:large" />', $html);
+
+        $page->setNoIndex(false);
+        $html = $extension->renderMeta();
+
+        self::assertSame(3, substr_count($html, 'hreflang='));
+        self::assertStringContainsString('<meta name="robots" content="max-image-preview:large" />', $html);
+    }
+
     public function testItRendersOneSafeJsonLdGraph(): void
     {
         $page = $this->createPageMetadata();
